@@ -1,0 +1,50 @@
+version: "3.8"
+
+services:
+  vulnerable-app:
+    build: ./vulnerable-app
+    ports:
+      - "8080:5000"
+    networks:
+      - external_net
+      - internal_net
+  redirect-service:
+    build: ./redirect-service
+    networks:
+      - external_net
+      - internal_net
+  defended-app:
+    build: ./defended-app
+    ports:
+      - "5001:5001"
+    networks:
+      - external_net
+
+  internal-admin:
+    build: ./internal-admin
+    networks:
+      - internal_net
+
+  metadata-service:
+    build: ./metadata-service
+    networks:
+      internal_net:
+        ipv4_address: 169.254.169.254
+    expose:
+      - "80"
+
+  oob-listener:
+    build: ./oob-listener
+    ports:
+      - "9001:9001"
+    networks:
+      - external_net
+
+networks:
+  external_net:
+    driver: bridge
+  internal_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 169.254.0.0/16
